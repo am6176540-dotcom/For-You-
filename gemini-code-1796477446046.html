@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A Little Surprise For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson: #7a0918;
+      --crimson-dark: #4f040e;
+      --crimson-bright: #a61124;
+      --ink: #38070d;
+      --parchment-light: #f6ead4;
+      --parchment-mid: #e8d2ae;
+      --parchment-dark: #cfb082;
+      --gold: #c99a45;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #16090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      overflow: hidden;
+    }
+
+    #app-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 440px;
+      max-height: 920px;
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(255, 248, 235, 0.72) 0%, rgba(226, 200, 158, 0.58) 55%, rgba(164, 131, 88, 0.85) 100%),
+        repeating-linear-gradient(0deg, rgba(95, 65, 32, 0.03) 0px, rgba(95, 65, 32, 0.03) 1px, transparent 1px, transparent 4px),
+        linear-gradient(160deg, #ecd8b8 0%, #dfc296 45%, #cfa874 100%);
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.82), inset 0 0 65px rgba(84, 52, 22, 0.42);
+      overflow: hidden;
+    }
+
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.32;
+      background-image: radial-gradient(rgba(82, 50, 20, 0.25) 0.6px, transparent 0.6px);
+      background-size: 9px 9px;
+      z-index: 1;
+    }
+
+    .warm-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(56, 28, 12, 0.45) 100%);
+      z-index: 3;
+    }
+
+    .step {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.98);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s;
+      z-index: 5;
+    }
+
+    .step.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    /* Decorative Botanical & Vintage Props */
+    .prop-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .botanical-svg {
+      position: absolute;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 14px rgba(34, 14, 8, 0.45));
+    }
+
+    .lantern-glow {
+      position: absolute;
+      top: -15px;
+      left: -25px;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 198, 92, 0.55) 0%, rgba(255, 165, 52, 0.18) 45%, transparent 72%);
+      animation: lanternFlicker 3.4s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    @keyframes lanternFlicker {
+      0% { opacity: 0.78; transform: scale(0.97); }
+      50% { opacity: 1; transform: scale(1.03); }
+      100% { opacity: 0.85; transform: scale(0.99); }
+    }
+
+    /* Go Pill Button */
+    .go-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-width: 174px;
+      height: 50px;
+      padding: 0 32px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(242, 200, 150, 0.35);
+      background: linear-gradient(180deg, #911022 0%, #6d0715 55%, #4d030d 100%);
+      color: #fff6ea;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 25px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(56, 6, 13, 0.48), inset 0 1px 1px rgba(255, 220, 220, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      z-index: 10;
+    }
+
+    .go-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      filter: brightness(1.08);
+    }
+
+    .go-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+
+    .go-btn svg {
+      width: 11px;
+      height: 16px;
+      stroke: #fff6ea;
+      stroke-width: 2.3;
+      fill: none;
+      transition: transform 0.2s ease;
+    }
+
+    .go-btn:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* Heart Divider */
+    .heart-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px auto;
+      width: 185px;
+    }
+
+    .heart-divider .line {
+      flex: 1;
+      height: 1.2px;
+      background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+    }
+
+    .heart-divider .heart {
+      color: var(--crimson);
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* ================= STEP 1 ================= */
+    .step1-frame {
+      position: relative;
+      width: 86%;
+      padding: 36px 18px 26px;
+      text-align: center;
+      margin-top: 26px;
+      margin-bottom: 18px;
+      z-index: 6;
+    }
+
+    .filigree-corner {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      pointer-events: none;
+      opacity: 0.78;
+    }
+    .fc-tl { top: 0; left: 0; }
+    .fc-tr { top: 0; right: 0; transform: scaleX(-1); }
+    .fc-bl { bottom: 0; left: 0; transform: scaleY(-1); }
+    .fc-br { bottom: 0; right: 0; transform: scale(-1, -1); }
+
+    .step1-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 38px;
+      line-height: 1.12;
+      color: var(--ink);
+      text-shadow: 0 1px 0 rgba(255, 250, 240, 0.75);
+    }
+
+    /* ================= STEP 2: BALLOONS ================= */
+    .balloon-header-box {
+      position: relative;
+      width: 86%;
+      padding: 18px 18px 14px;
+      border: 1.5px solid rgba(114, 17, 29, 0.55);
+      border-radius: 14px;
+      background: rgba(250, 238, 217, 0.52);
+      box-shadow: inset 0 0 0 3px rgba(250, 238, 217, 0.55), inset 0 0 0 4px rgba(114, 17, 29, 0.32);
+      text-align: center;
+      margin-top: 26px;
+      margin-bottom: 18px;
+      z-index: 6;
+    }
+
+    .balloon-header-box h2 {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 27px;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+
+    .balloon-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px 26px;
+      width: 84%;
+      max-width: 315px;
+      justify-items: center;
+      align-items: center;
+      z-index: 8;
+    }
+
+    .balloon-slot {
+      position: relative;
+      width: 118px;
+      height: 162px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .balloon-unit {
+      position: relative;
+      width: 112px;
+      height: 158px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: floatBalloon 3.6s ease-in-out infinite;
+      transition: transform 0.2s ease;
+    }
+
+    .balloon-slot:nth-child(2) .balloon-unit { animation-delay: 0.7s; }
+    .balloon-slot:nth-child(3) .balloon-unit { animation-delay: 1.3s; }
+    .balloon-slot:nth-child(4) .balloon-unit { animation-delay: 0.4s; }
+
+    @keyframes floatBalloon {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-7px) rotate(1.2deg); }
+    }
+
+    .balloon-body {
+      position: relative;
+      width: 104px;
+      height: 116px;
+      border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+      box-shadow: 0 12px 20px rgba(42, 16, 12, 0.34);
+    }
+
+    .balloon-red .balloon-body {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255, 220, 224, 0.85) 0%, rgba(255, 160, 170, 0.25) 14%, transparent 32%),
+        radial-gradient(circle at 38% 35%, #b5192b 0%, #7d0917 55%, #46020b 100%);
+    }
+
+    .balloon-cream .balloon-body {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 253, 245, 0.4) 16%, transparent 36%),
+        radial-gradient(circle at 40% 35%, #fcf6ea 0%, #e7d6ba 58%, #c7b08c 100%);
+    }
+
+    .balloon-knot {
+      width: 12px;
+      height: 8px;
+      margin-top: -2px;
+      clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    }
+
+    .balloon-red .balloon-knot { background: #5c0510; }
+    .balloon-cream .balloon-knot { background: #cbb490; }
+
+    .satin-bow {
+      width: 44px;
+      height: 22px;
+      margin-top: -2px;
+      z-index: 2;
+    }
+
+    .balloon-string {
+      width: 1.5px;
+      height: 28px;
+      margin-top: -4px;
+      background: linear-gradient(180deg, #6e0a16 0%, rgba(110, 10, 22, 0.25) 100%);
+    }
+
+    .balloon-cream .balloon-string {
+      background: linear-gradient(180deg, #a88f6a 0%, rgba(168, 143, 106, 0.2) 100%);
+    }
+
+    .balloon-unit.popping {
+      animation: popBurst 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+      pointer-events: none;
+    }
+
+    @keyframes popBurst {
+      0% { transform: scale(1); opacity: 1; }
+      45% { transform: scale(1.32); opacity: 0.75; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .emoji-reveal {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.3);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .emoji-reveal.shown {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .emoji-reveal .emoji-char {
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(60, 12, 18, 0.28));
+      animation: gentleBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.06); }
+    }
+
+    .waiting-banner {
+      margin-top: 14px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: rgba(252, 241, 222, 0.85);
+      border: 1px solid rgba(122, 9, 24, 0.35);
+      color: var(--crimson);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 21px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 6px 16px rgba(48, 12, 16, 0.2);
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 9;
+      text-align: center;
+    }
+
+    .waiting-banner.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ================= RAGGED PARCHMENT CARD (STEP 3 & STEP 5) ================= */
+    .parchment-sheet {
+      position: relative;
+      width: 88%;
+      background:
+        radial-gradient(ellipse at 50% 45%, #fbf2e1 0%, #f1dec0 68%, #dfc195 100%);
+      border-radius: 4px;
+      box-shadow:
+        0 14px 32px rgba(38, 16, 7, 0.42),
+        inset 0 0 28px rgba(145, 102, 52, 0.32),
+        0 0 0 1px rgba(138, 96, 48, 0.35);
+      padding: 36px 24px;
+      text-align: center;
+      z-index: 6;
+    }
+
+    .parchment-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(122, 19, 30, 0.28);
+      pointer-events: none;
+    }
+
+    .step3-sheet {
+      transform: rotate(-1.5deg);
+      padding: 46px 24px 40px;
+      margin-bottom: 28px;
+    }
+
+    .step3-text {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 42px;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .step3-text span {
+      display: block;
+      font-size: 50px;
+      margin: 2px 0;
+    }
+
+    /* ================= STEP 4: ENVELOPE ================= */
+    .step4-heading {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.18;
+      color: var(--ink);
+      text-align: center;
+      margin-top: 20px;
+      z-index: 6;
+    }
+
+    .envelope-wrapper {
+      position: relative;
+      width: 286px;
+      height: 194px;
+      margin: 18px 0 22px;
+      cursor: pointer;
+      perspective: 1000px;
+      z-index: 8;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.03);
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(155deg, #dcc096 0%, #c6a16e 60%, #ad844f 100%);
+      border-radius: 5px;
+      box-shadow: 0 16px 32px rgba(40, 18, 7, 0.48), inset 0 0 24px rgba(84, 52, 22, 0.35);
+      overflow: hidden;
+    }
+
+    .env-flap-left {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #cfa976 0%, #dfC296 100%);
+      clip-path: polygon(0 0, 52% 52%, 0 100%);
+      box-shadow: 2px 0 8px rgba(55, 30, 10, 0.25);
+    }
+
+    .env-flap-right {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(270deg, #c89f6b 0%, #dcc095 100%);
+      clip-path: polygon(100% 0, 48% 52%, 100% 100%);
+    }
+
+    .env-flap-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #be945e 0%, #d8b98b 100%);
+      clip-path: polygon(0 100%, 50% 45%, 100% 100%);
+      filter: drop-shadow(0 -3px 6px rgba(54, 28, 8, 0.28));
+    }
+
+    .env-flap-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      background: linear-gradient(180deg, #e2c69b 0%, #c9a26d 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 94%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 5px 8px rgba(48, 24, 7, 0.38));
+      z-index: 4;
+    }
+
+    .envelope-wrapper.opened .env-flap-top {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .twine-and-seal {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .envelope-wrapper.opened .twine-and-seal {
+      opacity: 0;
+      transform: scale(1.1);
+    }
+
+    .wax-seal-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #a81527 0%, #780715 58%, #47020a 100%);
+      box-shadow: 0 6px 14px rgba(38, 4, 9, 0.55), inset 0 2px 4px rgba(255, 195, 200, 0.35), inset 0 -3px 6px rgba(32, 0, 4, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: sealPulse 2.4s infinite ease-in-out;
+    }
+
+    .wax-seal-inner {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(55, 2, 9, 0.55);
+      box-shadow: inset 0 1px 2px rgba(255, 175, 185, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #52030c;
+      font-size: 22px;
+      text-shadow: 0 1px 0 rgba(255, 170, 180, 0.28);
+    }
+
+    @keyframes sealPulse {
+      0%, 100% { transform: translate(-50%, -46%) scale(1); }
+      50% { transform: translate(-50%, -46%) scale(1.06); }
+    }
+
+    .envelope-prompt-box {
+      position: relative;
+      width: 82%;
+      padding: 14px 16px;
+      border: 1.4px solid rgba(114, 17, 29, 0.52);
+      border-radius: 12px;
+      background: rgba(250, 238, 217, 0.54);
+      text-align: center;
+      z-index: 6;
+    }
+
+    .envelope-prompt-box p {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    /* ================= STEP 5: BIRTHDAY SCROLL ================= */
+    .step5-sheet {
+      width: 90%;
+      max-height: 86%;
+      padding: 28px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bday-title {
+      font-style: italic;
+      font-weight: 700;
+      font-size: 38px;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .bday-body {
+      font-style: italic;
+      font-weight: 600;
+      font-size: 16.2px;
+      line-height: 1.44;
+      color: #36070d;
+      margin: 6px 0;
+    }
+
+    .bday-body p + p {
+      margin-top: 12px;
+    }
+
+    .bday-highlight {
+      font-weight: 700;
+      font-size: 17.5px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    /* Particle Burst */
+    .pop-particle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 50;
+      animation: particleFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes particleFly {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+    }
+
+    @media (max-height: 700px) {
+      .step1-title { font-size: 33px; }
+      .balloon-slot { height: 142px; }
+      .balloon-body { width: 92px; height: 102px; }
+      .step3-text { font-size: 36px; }
+      .step3-text span { font-size: 44px; }
+      .bday-title { font-size: 33px; }
+      .bday-body { font-size: 14.8px; line-height: 1.38; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-stage">
+    <div class="paper-grain"></div>
+    <div class="warm-vignette"></div>
+
+    <!-- Shared SVG Defs for Roses, Jasmine, Lantern, Book, Lace & Bows -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <radialGradient id="roseOuter" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#c4192e"/>
+          <stop offset="55%" stop-color="#870918"/>
+          <stop offset="100%" stop-color="#42020a"/>
+        </radialGradient>
+        <radialGradient id="roseInner" cx="45%" cy="40%" r="60%">
+          <stop offset="0%" stop-color="#a81023"/>
+          <stop offset="70%" stop-color="#690511"/>
+          <stop offset="100%" stop-color="#360107"/>
+        </radialGradient>
+        <radialGradient id="jasminePetal" cx="35%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="70%" stop-color="#f7efe0"/>
+          <stop offset="100%" stop-color="#dcc7a1"/>
+        </radialGradient>
+        <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#4e6935"/>
+          <stop offset="100%" stop-color="#263817"/>
+        </linearGradient>
+        <linearGradient id="brassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#5c4228"/>
+          <stop offset="50%" stop-color="#2b1c0e"/>
+          <stop offset="100%" stop-color="#170e06"/>
+        </linearGradient>
+
+        <!-- Detailed Velvet Red Rose Symbol -->
+        <g id="velvet-rose">
+          <path d="M-38,-10 C-52,-32 -25,-52 0,-42 C25,-52 52,-32 38,-10 C55,12 36,44 10,38 C0,50 -28,45 -34,24 C-52,18 -50,-4 -38,-10 Z" fill="url(#roseOuter)"/>
+          <path d="M-28,-8 C-38,-25 -16,-38 0,-30 C16,-38 38,-25 28,-8 C40,10 24,32 6,28 C-4,36 -22,32 -26,16 C-38,10 -36,-2 -28,-8 Z" fill="url(#roseInner)" stroke="#3d0208" stroke-width="1"/>
+          <path d="M-18,-5 C-24,-18 -8,-26 0,-20 C10,-26 24,-16 18,-4 C25,8 14,22 2,19 C-8,24 -18,18 -18,8 C-25,3 -22,-2 -18,-5 Z" fill="url(#roseOuter)" stroke="#380107" stroke-width="1"/>
+          <path d="M-10,-2 C-12,-11 -2,-15 3,-11 C11,-14 15,-5 10,3 C13,10 4,14 -2,11 C-9,13 -13,6 -10,-2 Z" fill="url(#roseInner)" stroke="#2e0105" stroke-width="1"/>
+          <path d="M-4,0 C-5,-6 4,-7 5,-1 C6,4 -1,6 -4,2 C-2,-1 1,-2 2,1" fill="none" stroke="#260004" stroke-width="1.3"/>
+        </g>
+
+        <!-- 5-Petal White Jasmine Blossom -->
+        <g id="jasmine-flower">
+          <ellipse cx="0" cy="-14" rx="5.5" ry="12" fill="url(#jasminePetal)" stroke="#cbb48c" stroke-width="0.6"/>
+          <ellipse cx="13" cy="-4" rx="5.5" ry="12" transform="rotate(72 13 -4)" fill="url(#jasminePetal)" stroke="#cbb48c" stroke-width="0.6"/>
+          <ellipse cx="8" cy="11" rx="5.5" ry="12" transform="rotate(144 8 11)" fill="url(#jasminePetal)" stroke="#cbb48c" stroke-width="0.6"/>
+          <ellipse cx="-8" cy="11" rx="5.5" ry="12" transform="rotate(216 -8 11)" fill="url(#jasminePetal)" stroke="#cbb48c" stroke-width="0.6"/>
+          <ellipse cx="-13" cy="-4" rx="5.5" ry="12" transform="rotate(288 -13 -4)" fill="url(#jasminePetal)" stroke="#cbb48c" stroke-width="0.6"/>
+          <circle cx="0" cy="0" r="3.4" fill="#e5b842"/>
+          <circle cx="0" cy="0" r="1.5" fill="#b57c14"/>
+        </g>
+
+        <!-- Jasmine Bud -->
+        <g id="jasmine-bud">
+          <path d="M0,-12 C5,-6 6,4 0,10 C-6,4 -5,-6 0,-12 Z" fill="url(#jasminePetal)" stroke="#cbb48c" stroke-width="0.6"/>
+          <path d="M-4,6 L0,12 L4,6 L0,8 Z" fill="#4e6935"/>
+        </g>
+
+        <!-- Rose Leaf -->
+        <g id="rose-leaf">
+          <path d="M0,0 C14,-14 36,-12 48,0 C36,12 14,14 0,0 Z" fill="url(#leafGrad)"/>
+          <path d="M2,0 L44,0" stroke="#718f52" stroke-width="1"/>
+        </g>
+
+        <!-- Fallen Rose Petal -->
+        <path id="rose-petal" d="M0,-14 C12,-14 18,-2 12,10 C6,16 -6,16 -12,10 C-18,-2 -12,-14 0,-14 Z" fill="url(#roseOuter)"/>
+
+        <!-- Satin Ribbon Bow -->
+        <g id="crimson-bow">
+          <path d="M22,10 C12,2 2,2 4,11 C6,18 16,14 22,11 Z" fill="#7d0917"/>
+          <path d="M22,10 C32,2 42,2 40,11 C38,18 28,14 22,11 Z" fill="#8f0d1d"/>
+          <path d="M20,12 L10,22 L15,22 L22,13 Z" fill="#630510"/>
+          <path d="M24,12 L34,22 L29,22 L22,13 Z" fill="#630510"/>
+          <rect x="19" y="7" width="6" height="7" rx="2" fill="#4f030c"/>
+        </g>
+
+        <!-- Corner Filigree -->
+        <g id="corner-filigree">
+          <path d="M4,54 C4,24 24,4 54,4" fill="none" stroke="#7a131f" stroke-width="1.3"/>
+          <path d="M10,44 C10,22 22,10 44,10" fill="none" stroke="#7a131f" stroke-width="0.9"/>
+          <path d="M14,14 C22,8 30,14 24,22 C18,28 10,20 14,14 Z" fill="none" stroke="#7a131f" stroke-width="1.1"/>
+          <circle cx="8" cy="8" r="2.2" fill="#7a131f"/>
+        </g>
+      </defs>
+    </svg>
+
+    <!-- ==================== STEP 1: A LITTLE SURPRISE FOR YOU ==================== -->
+    <section id="step-1" class="step active">
+      <div class="prop-layer">
+        <div class="lantern-glow"></div>
+        <!-- Moroccan Lantern (Top Left) + Leather Book (Top Right) + Lace Doily + Roses & Jasmine -->
+        <svg class="botanical-svg" style="top:-10px; left:-10px; width:100%; height:100%;" viewBox="0 0 400 820" preserveAspectRatio="none">
+          <!-- Vintage Leather-Bound Book (Top Right) -->
+          <g transform="translate(265, 25) rotate(24)">
+            <rect x="0" y="0" width="150" height="190" rx="8" fill="#3b2010" stroke="#241106" stroke-width="2"/>
+            <rect x="10" y="10" width="130" height="170" rx="4" fill="none" stroke="#b8883e" stroke-width="1.8" stroke-dasharray="4 2"/>
+            <rect x="16" y="16" width="118" height="158" rx="3" fill="none" stroke="#b8883e" stroke-width="1"/>
+            <circle cx="75" cy="95" r="26" fill="none" stroke="#b8883e" stroke-width="1.5"/>
+          </g>
+
+          <!-- Moroccan Pierced-Brass Lantern (Top Left) -->
+          <g transform="translate(12, -8)">
+            <path d="M58,0 L74,0 L70,18 L62,18 Z" fill="url(#brassGrad)"/>
+            <path d="M26,44 Q66,8 106,44 Z" fill="url(#brassGrad)"/>
+            <rect x="22" y="44" width="88" height="10" rx="3" fill="#1e1208"/>
+            <rect x="28" y="54" width="76" height="104" fill="rgba(255, 205, 110, 0.85)" stroke="#24160a" stroke-width="5"/>
+            <path d="M48,158 L48,88 Q66,64 84,88 L84,158" fill="none" stroke="#24160a" stroke-width="4"/>
+            <line x1="66" y1="54" x2="66" y2="158" stroke="#24160a" stroke-width="3.5"/>
+            <rect x="20" y="158" width="92" height="12" rx="3" fill="#1e1208"/>
+          </g>
+
+          <!-- Crocheted Cream Lace Doily (Bottom Right) -->
+          <g transform="translate(215, 555)">
+            <circle cx="110" cy="120" r="145" fill="rgba(252, 245, 232, 0.78)" stroke="#dfd0b8" stroke-width="3" stroke-dasharray="6 4"/>
+            <circle cx="110" cy="120" r="122" fill="none" stroke="#d5c2a3" stroke-width="2" stroke-dasharray="3 5"/>
+            <circle cx="110" cy="120" r="95" fill="none" stroke="#cbb592" stroke-width="2" stroke-dasharray="8 4"/>
+          </g>
+
+          <!-- Top-Left & Mid-Left Floral Cluster -->
+          <use href="#rose-leaf" transform="translate(20, 210) rotate(-25) scale(1.2)"/>
+          <use href="#rose-leaf" transform="translate(15, 315) rotate(20) scale(1.3)"/>
+          <use href="#velvet-rose" transform="translate(22, 275) scale(1.15)"/>
+          <use href="#jasmine-flower" transform="translate(42, 185) scale(1.1)"/>
+          <use href="#jasmine-flower" transform="translate(76, 198) scale(0.95)"/>
+          <use href="#jasmine-bud" transform="translate(105, 190) rotate(45)"/>
+
+          <!-- Scattered Crimson Rose Petals -->
+          <use href="#rose-petal" transform="translate(225, 192) rotate(35) scale(1.1)"/>
+          <use href="#rose-petal" transform="translate(345, 215) rotate(-40) scale(1.2)"/>
+          <use href="#rose-petal" transform="translate(20, 520) rotate(25) scale(1.15)"/>
+          <use href="#rose-petal" transform="translate(255, 650) rotate(-20) scale(1.35)"/>
+          <use href="#rose-petal" transform="translate(360, 765) rotate(50) scale(1.3)"/>
+
+          <!-- Bottom-Left Lush Rose & Jasmine Bouquet -->
+          <use href="#rose-leaf" transform="translate(85, 630) rotate(-35) scale(1.4)"/>
+          <use href="#rose-leaf" transform="translate(115, 675) rotate(10) scale(1.3)"/>
+          <use href="#velvet-rose" transform="translate(32, 705) scale(1.45)"/>
+          <use href="#jasmine-flower" transform="translate(88, 668) scale(1.25)"/>
+          <use href="#jasmine-flower" transform="translate(135, 645) scale(1.15)"/>
+          <use href="#jasmine-flower" transform="translate(148, 705) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(110, 745) scale(1.15)"/>
+          <use href="#jasmine-flower" transform="translate(65, 785) scale(1.25)"/>
+          <use href="#jasmine-bud" transform="translate(178, 680) rotate(65)"/>
+        </svg>
+      </div>
+
+      <div class="step1-frame">
+        <svg class="filigree-corner fc-tl" viewBox="0 0 60 60"><use href="#corner-filigree"/></svg>
+        <svg class="filigree-corner fc-tr" viewBox="0 0 60 60"><use href="#corner-filigree"/></svg>
+        <svg class="filigree-corner fc-bl" viewBox="0 0 60 60"><use href="#corner-filigree"/></svg>
+        <svg class="filigree-corner fc-br" viewBox="0 0 60 60"><use href="#corner-filigree"/></svg>
+
+        <h1 class="step1-title">A Little<br>Surprise<br>For You</h1>
+
+        <div class="heart-divider">
+          <span class="line"></span>
+          <span class="heart">&#9829;</span>
+          <span class="line"></span>
+        </div>
+      </div>
+
+      <button class="go-btn" onclick="goToStep(2)">
+        <span>Go</span>
+        <svg viewBox="0 0 12 18"><polyline points="2,2 10,9 2,16"/></svg>
+      </button>
+    </section>
+
+    <!-- ==================== STEP 2: BALLOON POPPING ==================== -->
+    <section id="step-2" class="step">
+      <div class="prop-layer">
+        <svg class="botanical-svg" style="inset:0; width:100%; height:100%;" viewBox="0 0 400 820" preserveAspectRatio="none">
+          <!-- Top Rose & Jasmine Garland -->
+          <use href="#rose-leaf" transform="translate(75, 45) rotate(35) scale(1.3)"/>
+          <use href="#rose-leaf" transform="translate(290, 55) rotate(145) scale(1.3)"/>
+          <use href="#velvet-rose" transform="translate(38, 32) scale(1.3)"/>
+          <use href="#velvet-rose" transform="translate(358, 38) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(145, 34) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(195, 22) scale(1.1)"/>
+          <use href="#jasmine-flower" transform="translate(250, 42) scale(1.1)"/>
+          <use href="#jasmine-bud" transform="translate(95, 65) rotate(130)"/>
+          <use href="#jasmine-bud" transform="translate(32, 92) rotate(165)"/>
+
+          <!-- Bottom Rose & Jasmine Garland -->
+          <use href="#rose-leaf" transform="translate(80, 740) rotate(-30) scale(1.3)"/>
+          <use href="#rose-leaf" transform="translate(310, 735) rotate(-145) scale(1.3)"/>
+          <use href="#velvet-rose" transform="translate(32, 765) scale(1.35)"/>
+          <use href="#velvet-rose" transform="translate(355, 765) scale(1.35)"/>
+          <use href="#rose-petal" transform="translate(168, 718) rotate(20) scale(1.25)"/>
+          <use href="#jasmine-flower" transform="translate(115, 745) scale(1.15)"/>
+          <use href="#jasmine-flower" transform="translate(110, 795) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(278, 738) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(245, 785) scale(1.1)"/>
+          <use href="#jasmine-bud" transform="translate(335, 695) rotate(30)"/>
+        </svg>
+      </div>
+
+      <div class="balloon-header-box">
+        <h2>Click on each<br>balloon and<br>pop them all.</h2>
+        <div class="heart-divider" style="margin: 8px auto 0;">
+          <span class="line"></span>
+          <span class="heart">&#9829;</span>
+          <span class="line"></span>
+        </div>
+      </div>
+
+      <div class="balloon-grid" id="balloon-grid">
+        <!-- Balloon 1: Red -> 🥰 -->
+        <div class="balloon-slot" onclick="popBalloon(this, 0)">
+          <div class="balloon-unit balloon-red">
+            <div class="balloon-body"></div>
+            <div class="balloon-knot"></div>
+            <svg class="satin-bow" viewBox="0 0 44 24"><use href="#crimson-bow"/></svg>
+            <div class="balloon-string"></div>
+          </div>
+          <div class="emoji-reveal">
+            <span class="emoji-char">🥰</span>
+          </div>
+        </div>
+
+        <!-- Balloon 2: Cream -> 🙂 -->
+        <div class="balloon-slot" onclick="popBalloon(this, 1)">
+          <div class="balloon-unit balloon-cream">
+            <div class="balloon-body"></div>
+            <div class="balloon-knot"></div>
+            <svg class="satin-bow" viewBox="0 0 44 24"><use href="#crimson-bow"/></svg>
+            <div class="balloon-string"></div>
+          </div>
+          <div class="emoji-reveal">
+            <span class="emoji-char">🙂</span>
+          </div>
+        </div>
+
+        <!-- Balloon 3: Cream -> 🤗 -->
+        <div class="balloon-slot" onclick="popBalloon(this, 2)">
+          <div class="balloon-unit balloon-cream">
+            <div class="balloon-body"></div>
+            <div class="balloon-knot"></div>
+            <svg class="satin-bow" viewBox="0 0 44 24"><use href="#crimson-bow"/></svg>
+            <div class="balloon-string"></div>
+          </div>
+          <div class="emoji-reveal">
+            <span class="emoji-char">🤗</span>
+          </div>
+        </div>
+
+        <!-- Balloon 4: Red -> 🥳 -->
+        <div class="balloon-slot" onclick="popBalloon(this, 3)">
+          <div class="balloon-unit balloon-red">
+            <div class="balloon-body"></div>
+            <div class="balloon-knot"></div>
+            <svg class="satin-bow" viewBox="0 0 44 24"><use href="#crimson-bow"/></svg>
+            <div class="balloon-string"></div>
+          </div>
+          <div class="emoji-reveal">
+            <span class="emoji-char">🥳</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="waiting-banner" class="waiting-banner">
+        ✨ Something waiting for you ✨
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: YOU ARE SPECIAL FOR ME ==================== -->
+    <section id="step-3" class="step">
+      <div class="prop-layer">
+        <svg class="botanical-svg" style="inset:0; width:100%; height:100%;" viewBox="0 0 400 820" preserveAspectRatio="none">
+          <!-- Top Rose & Jasmine Arrangement -->
+          <use href="#rose-leaf" transform="translate(185, 85) rotate(-15) scale(1.6)"/>
+          <use href="#velvet-rose" transform="translate(68, 105) scale(1.65)"/>
+          <use href="#jasmine-flower" transform="translate(185, 62) scale(1.3)"/>
+          <use href="#jasmine-bud" transform="translate(248, 130) rotate(135)"/>
+          <use href="#rose-petal" transform="translate(335, 135) rotate(-25) scale(1.3)"/>
+
+          <!-- Bottom Rose & Jasmine Arrangement -->
+          <use href="#rose-leaf" transform="translate(105, 680) rotate(-35) scale(1.5)"/>
+          <use href="#velvet-rose" transform="translate(325, 720) scale(1.65)"/>
+          <use href="#rose-petal" transform="translate(355, 600) rotate(40) scale(1.3)"/>
+          <use href="#jasmine-flower" transform="translate(55, 680) scale(1.25)"/>
+          <use href="#jasmine-flower" transform="translate(95, 735) scale(1.3)"/>
+          <use href="#jasmine-flower" transform="translate(72, 785) scale(1.2)"/>
+        </svg>
+      </div>
+
+      <div class="parchment-sheet step3-sheet">
+        <!-- Corner Jasmine Sprig on Card -->
+        <svg style="position:absolute; top:-14px; right:-8px; width:96px; height:96px; pointer-events:none;" viewBox="0 0 100 100">
+          <use href="#jasmine-bud" transform="translate(32, 26) rotate(-55)"/>
+          <use href="#jasmine-flower" transform="translate(62, 42) scale(1.15)"/>
+          <use href="#jasmine-bud" transform="translate(82, 74) rotate(150)"/>
+        </svg>
+        <svg style="position:absolute; bottom:18px; left:-16px; width:90px; height:120px; pointer-events:none;" viewBox="0 0 90 120">
+          <use href="#jasmine-flower" transform="translate(36, 42) scale(1.05)"/>
+          <use href="#jasmine-flower" transform="translate(32, 86) scale(1.15)"/>
+        </svg>
+
+        <div class="step3-text">
+          You are
+          <span>Special</span>
+          for me
+        </div>
+
+        <div class="heart-divider" style="margin-top: 22px; width: 205px;">
+          <span class="line"></span>
+          <span class="heart" style="font-size: 20px;">&#9825;</span>
+          <span class="line"></span>
+        </div>
+      </div>
+
+      <button class="go-btn" onclick="goToStep(4)">
+        <span>Go</span>
+        <svg viewBox="0 0 12 18"><polyline points="2,2 10,9 2,16"/></svg>
+      </button>
+    </section>
+
+    <!-- ==================== STEP 4: WAX-SEALED ENVELOPE ==================== -->
+    <section id="step-4" class="step">
+      <div class="prop-layer">
+        <svg class="botanical-svg" style="inset:0; width:100%; height:100%;" viewBox="0 0 400 820" preserveAspectRatio="none">
+          <!-- Top Rose & Jasmine Garland -->
+          <use href="#rose-leaf" transform="translate(115, 78) rotate(55) scale(1.35)"/>
+          <use href="#velvet-rose" transform="translate(65, 22) scale(1.45)"/>
+          <use href="#velvet-rose" transform="translate(168, 55) scale(1.25)"/>
+          <use href="#jasmine-flower" transform="translate(72, 74) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(255, 38) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(315, 58) scale(1.15)"/>
+
+          <!-- Bottom Rose & Jasmine Garland -->
+          <use href="#rose-leaf" transform="translate(115, 695) rotate(-35) scale(1.4)"/>
+          <use href="#velvet-rose" transform="translate(322, 785) scale(1.55)"/>
+          <use href="#rose-petal" transform="translate(258, 725) rotate(25) scale(1.3)"/>
+          <use href="#jasmine-flower" transform="translate(78, 698) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(128, 722) scale(1.25)"/>
+          <use href="#jasmine-flower" transform="translate(72, 755) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(145, 768) scale(1.15)"/>
+        </svg>
+      </div>
+
+      <h2 class="step4-heading">A message<br>for you...</h2>
+      <div class="heart-divider" style="margin: 12px auto 6px;">
+        <span class="line"></span>
+        <span class="heart">&#9829;</span>
+        <span class="line"></span>
+      </div>
+
+      <div class="envelope-wrapper" id="envelope-card" onclick="openEnvelope()">
+        <div class="envelope-box">
+          <div class="env-flap-left"></div>
+          <div class="env-flap-right"></div>
+          <div class="env-flap-bottom"></div>
+          <div class="env-flap-top"></div>
+
+          <!-- Twine Bow, Jasmine Sprig & Crimson Heart Wax Seal -->
+          <div class="twine-and-seal">
+            <svg width="100%" height="100%" viewBox="0 0 286 194">
+              <!-- Twine Loops & Tails -->
+              <path d="M143,92 C102,68 72,82 78,98 C84,114 118,104 143,92 Z" fill="none" stroke="#855c32" stroke-width="4.2"/>
+              <path d="M143,92 C184,68 214,82 208,98 C202,114 168,104 143,92 Z" fill="none" stroke="#855c32" stroke-width="4.2"/>
+              <path d="M143,94 Q115,145 96,194" fill="none" stroke="#785028" stroke-width="4.2"/>
+              <path d="M143,94 Q172,145 186,194" fill="none" stroke="#785028" stroke-width="4.2"/>
+              <!-- Small Jasmine tucked into wax seal -->
+              <use href="#jasmine-bud" transform="translate(162, 54) rotate(-25) scale(0.85)"/>
+              <use href="#jasmine-flower" transform="translate(182, 68) scale(0.95)"/>
+            </svg>
+            <div class="wax-seal-btn">
+              <div class="wax-seal-inner">&#9825;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="envelope-prompt-box">
+        <p>Click on the<br>envelope to open.</p>
+        <div class="heart-divider" style="margin: 6px auto 0;">
+          <span class="line"></span>
+          <span class="heart">&#9829;</span>
+          <span class="line"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: HAPPY BIRTHDAY LETTER ==================== -->
+    <section id="step-5" class="step">
+      <div class="prop-layer">
+        <svg class="botanical-svg" style="inset:0; width:100%; height:100%;" viewBox="0 0 400 820" preserveAspectRatio="none">
+          <!-- Top Rose & Jasmine Frame -->
+          <use href="#rose-leaf" transform="translate(215, 65) rotate(-15) scale(1.4)"/>
+          <use href="#velvet-rose" transform="translate(55, 25) scale(1.45)"/>
+          <use href="#jasmine-flower" transform="translate(135, 32) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(185, 45) scale(1.15)"/>
+          <use href="#jasmine-flower" transform="translate(315, 22) scale(1.15)"/>
+          <use href="#jasmine-flower" transform="translate(365, 38) scale(1.15)"/>
+
+          <!-- Bottom Rose & Jasmine Frame -->
+          <use href="#rose-leaf" transform="translate(125, 745) rotate(-35) scale(1.4)"/>
+          <use href="#velvet-rose" transform="translate(345, 710) scale(1.55)"/>
+          <use href="#rose-petal" transform="translate(175, 785) rotate(25) scale(1.3)"/>
+          <use href="#rose-petal" transform="translate(268, 765) rotate(-15) scale(1.35)"/>
+          <use href="#jasmine-flower" transform="translate(45, 705) scale(1.2)"/>
+          <use href="#jasmine-flower" transform="translate(88, 755) scale(1.25)"/>
+          <use href="#jasmine-flower" transform="translate(55, 795) scale(1.15)"/>
+        </svg>
+      </div>
+
+      <div class="parchment-sheet step5-sheet">
+        <div>
+          <h1 class="bday-title">Happy Birthday</h1>
+          <div class="heart-divider" style="margin: 6px auto 12px; width: 190px;">
+            <span class="line"></span>
+            <span class="heart" style="font-size: 18px;">&#9825;</span>
+            <span class="line"></span>
+          </div>
+        </div>
+
+        <div class="bday-body">
+          <p>
+            May Allah always keep you happy, healthy and blessed. May He fill your life with peace, success and endless happiness. May all your good prayers be accepted, and may your coming years bring many new opportunities, achievements and reasons to smile.
+          </p>
+          <p>
+            <span class="bday-highlight">You are special to me.</span>
+            Whether we stay in touch or not, whether we talk or our conversations become less frequent, that will never change. You will always have a special place in my heart. &#9825;
+          </p>
+        </div>
+
+        <div class="heart-divider" style="margin: 10px auto 0; width: 205px;">
+          <span class="line"></span>
+          <span class="heart" style="font-size: 16px;">&#9825;</span>
+          <span class="line"></span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let poppedCount = 0;
+    const poppedFlags = [false, false, false, false];
+    let envelopeOpened = false;
+
+    // Gentle Web Audio Sound Effects
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function ensureAudio() {
+      if (!audioCtx && AudioCtx) {
+        audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playChime(freq = 523.25) {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, audioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function playPopSound() {
+      try {
+        ensureAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(340, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(65, audioCtx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.24, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.16);
+      } catch (e) {}
+    }
+
+    function goToStep(stepNumber) {
+      playChime(stepNumber === 5 ? 659.25 : 523.25);
+      document.querySelectorAll('.step').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('step-' + stepNumber);
+      if (target) {
+        target.classList.add('active');
+      }
+    }
+
+    function spawnParticles(x, y, isRed) {
+      const colors = isRed
+        ? ['#8c0d1d', '#c41d32', '#f5d7a8', '#fff5e6']
+        : ['#fffaf0', '#e8d5b5', '#9c1122', '#d4af37'];
+
+      for (let i = 0; i < 14; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'pop-particle';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() * 0.3);
+        const dist = 36 + Math.random() * 44;
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+        dot.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 680);
+      }
+    }
+
+    function popBalloon(slotEl, index) {
+      if (poppedFlags[index]) return;
+      poppedFlags[index] = true;
+      poppedCount++;
+
+      playPopSound();
+
+      const unit = slotEl.querySelector('.balloon-unit');
+      const emojiReveal = slotEl.querySelector('.emoji-reveal');
+      const rect = slotEl.getBoundingClientRect();
+      const isRed = unit.classList.contains('balloon-red');
+
+      spawnParticles(rect.left + rect.width / 2, rect.top + rect.height * 0.4, isRed);
+
+      unit.classList.add('popping');
+      setTimeout(() => {
+        emojiReveal.classList.add('shown');
+        if (poppedCount === 1) {
+          document.getElementById('waiting-banner').classList.add('visible');
+        }
+      }, 140);
+
+      if (poppedCount === 4) {
+        setTimeout(() => {
+          goToStep(3);
+        }, 1250);
+      }
+    }
+
+    function openEnvelope() {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      playChime(587.33);
+
+      const envCard = document.getElementById('envelope-card');
+      envCard.classList.add('opened');
+
+      setTimeout(() => {
+        goToStep(5);
+      }, 880);
+    }
+  </script>
+</body>
+</html>
